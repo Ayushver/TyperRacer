@@ -1,106 +1,61 @@
 # Technical Documentation — TypeRacer
 
-## Current repository state
+## Verified application architecture
 
-This repository currently contains project documentation only:
-
-- `README.md`
-- `docs/GAME_DESIGN.md`
-- `docs/TECHNICAL_DOCUMENTATION.md`
-
-The original playable source has not been committed. The uploaded attachment named `Apex_Keys_Grand_Prix_realistic.html` was readable only as a two-line text stub ("Apex Keys Grand Prix" and "FINISHED"). It did not expose the 206 KB HTML implementation. Therefore the runtime, dependencies, controls and exact typing formulas cannot yet be verified.
-
-## Intended architecture
-
-The following is a proposed direction, not a description of code already present.
-
-### Rendering layer
-A lightweight 3D renderer (Three.js is a candidate) can manage:
-- Scene, camera and renderer.
-- Track geometry and trackside props.
-- Player vehicle and opponent vehicles.
-- Lighting, materials and optimized shadows.
-
-### Gameplay layer
-Keep the typing engine independent from rendering:
-- Passage and current input state.
-- Keystroke validation.
-- WPM and accuracy calculations.
-- Error and progress tracking.
-- Race-performance output.
-
-The rendering layer should consume gameplay state through a small interface rather than reimplementing typing rules.
-
-### UI layer
-Display:
-- Target passage and active character.
-- WPM, accuracy, errors and progress.
-- Speed, RPM, gear, lap and position when those values exist.
-
-## Suggested project layout after source integration
-
-```text
-TyperRacer/
-├── index.html
-├── src/
-│   ├── main.js
-│   ├── typing/
-│   │   └── typing-engine.js
-│   ├── racing/
-│   │   ├── race-state.js
-│   │   └── vehicle-controller.js
-│   ├── scene/
-│   │   ├── create-scene.js
-│   │   ├── track.js
-│   │   └── camera.js
-│   └── ui/
-│       └── hud.js
-├── public/
-│   ├── models/
-│   ├── textures/
-│   └── audio/
-├── docs/
-└── README.md
-```
-
-This is a suggested modular layout. Do not move or split the existing code until its current structure and dependencies have been inspected.
-
-## Integration plan
-
-1. Add the original working HTML/source files and any required local assets.
-2. Identify the actual entry point and all external dependencies.
-3. Record the current typing rules and establish a baseline test.
-4. Separate rendering changes from typing logic.
-5. Introduce the 3D scene incrementally.
-6. Test typing behavior after each change.
-7. Measure frame rate and memory use on a typical laptop.
-8. Update this document with verified setup, controls and deployment instructions.
-
-## Testing checklist
-
-### Typing regression
-- Correct characters advance the passage.
-- Incorrect characters behave exactly as before.
-- WPM and accuracy match the existing implementation.
-- Passage completion and restart work.
-- Focus and keyboard input remain reliable.
+The repository now contains the playable application at the root-level `index.html`. It is a standalone HTML/CSS/JavaScript game; there is no framework build step or backend.
 
 ### Rendering
-- Scene resizes with the browser window.
-- Camera follows the player smoothly.
-- No severe frame drops during normal play.
-- Assets load with useful fallback behavior.
-- The game remains usable at laptop resolutions.
 
-### Browser and deployment
-- Verify the actual browser support after dependencies are known.
-- Ensure asset paths work on a static host if applicable.
-- Check browser console for runtime and asset-loading errors.
+- Three.js r128 creates the WebGL scene, camera, circuit, cars, lighting and HUD.
+- The game loads Three.js from cdnjs and falls back to jsDelivr.
+- The loader has a 12-second timeout for each CDN, preventing a stalled script request from leaving the page waiting forever.
+- WebGL context creation failures and context loss are surfaced in an on-screen error panel.
+- The renderer caps device pixel ratio at 1.5 to reduce GPU load on ordinary laptops.
 
-## Dependencies and commands
+### Typing and race logic
 
-Not documented yet because the source package and package manifest have not been supplied. Do not run guessed install or build commands. Add the verified commands here after source inspection.
+The typing system is implemented in the same standalone file:
+- Passage selection by difficulty.
+- Keystroke validation and live character highlighting.
+- WPM, accuracy, errors, streak and progress tracking.
+- Race modes, player/opponent pacing, camera selection and results.
+- User-provided practice text.
+
+The original typing and race implementation was retained rather than replaced with a new engine.
+
+### Persistence
+
+Settings and progress use browser `localStorage`. Data is local to the current browser profile and is not synchronized between devices. No database or API credentials are needed.
+
+## Local testing
+
+1. Open `index.html` in a modern browser or serve the repository root using a static HTTP server.
+2. Confirm the start menu appears.
+3. Start a race and type several characters.
+4. Verify correct and incorrect characters are highlighted differently.
+5. Verify WPM, accuracy, progress and race movement update.
+6. Test camera controls and the end-race action.
+7. Check the browser console and Network panel for failed CDN or WebGL requests.
+
+The inline JavaScript was checked with Node's syntax checker after the CDN-loader change. A full interactive browser test still needs to be completed in a normal browser with WebGL and CDN access.
+
+## Vercel deployment
+
+Use the repository root as the project root and select Framework Preset **Other**. There is no build command and no output directory to configure for this standalone static site. Vercel serves the root `index.html`.
+
+If the project is configured with a different Root Directory, or a framework preset expecting a missing package manifest, the deployment may not serve this page correctly.
+
+## Known runtime requirements and limitations
+
+- A modern browser with WebGL enabled.
+- Internet access for the external Three.js and Google Fonts CDN resources.
+- Browser local storage enabled for saving progress.
+- No multiplayer, server-side account system or cloud-synced leaderboard is implemented.
+
+## Performance guidance
+
+The renderer uses a capped pixel ratio and a moderate scene. If performance is poor, test with browser hardware acceleration enabled and reduce other GPU-heavy tabs. Do not add expensive shadows or post-processing without profiling.
 
 ## Asset and licensing notes
 
-Use original or appropriately licensed car models, textures, fonts and sounds. Avoid unauthorized Formula 1 team marks, logos, sponsor branding or proprietary game assets. Record asset sources and licenses in an asset manifest when assets are added.
+The car and circuit are original fictional game elements. Keep any future models, textures, fonts and audio appropriately licensed. Do not add unauthorized real-world team logos or sponsor marks.
