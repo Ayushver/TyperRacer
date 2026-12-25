@@ -1,59 +1,52 @@
 # TypeRacer — Apex Keys Grand Prix
 
-TypeRacer is a typing-powered racing game project. Its central gameplay idea is to connect typing accuracy and speed with racing performance: players type text correctly to maintain or increase their pace while mistakes affect their progress.
+A browser-based 3D typing racer. Correct typing advances the passage and drives the player's Formula-style car around an original circuit. The game is a standalone static HTML application.
 
-> **Project status:** Repository and project documentation initialized. The playable game source has not yet been added because the available uploaded HTML attachment contains only the text "Apex Keys Grand Prix / FINISHED", not the actual game implementation. Add the original game source before treating this repository as a runnable release.
+## Run locally
 
-## Planned experience
+1. Download or clone this repository.
+2. Open `index.html` in a modern browser, or serve the folder with any static HTTP server.
+3. An internet connection is required because Three.js and web fonts are loaded from public CDNs.
 
-- 3D third-person racing perspective.
-- Formula-style open-wheel cars and a circuit environment.
-- Balanced graphics intended for ordinary laptops.
-- Racing HUD for speed, RPM, gear, lap and typing statistics.
-- Typing-first gameplay with WPM, accuracy, error and streak feedback.
-- Optional AI opponents, race starts, lap timing and sound.
+No Node.js install or build step is required.
 
-## Typing gameplay principles
+## Deploy to Vercel
 
-The typing system is the core feature and should be preserved during visual upgrades.
+- Import this repository from GitHub.
+- Set the Framework Preset to **Other**.
+- Leave the Build Command and Output Directory empty/default for static HTML hosting.
+- Ensure the Root Directory is the repository root (where `index.html` lives).
+- Deploy. Vercel should serve `index.html` at the site root.
 
-- Correct keystrokes advance the active text.
-- Typing speed (WPM) influences racing pace.
-- Incorrect keystrokes affect performance according to the existing game rules.
-- Accuracy and streaks should remain visible to the player.
+Every push to the connected production branch (normally `main`) should trigger a new deployment if Git integration is enabled.
 
-The exact formulas and controls must be documented from the actual source code once it is committed; this repository intentionally does not invent implementation details.
+## Gameplay
 
-## Repository layout
+- Choose a mode and target WPM.
+- Type the highlighted passage to accelerate.
+- Correct keystrokes increase progress and speed; mistakes reduce accuracy and affect performance.
+- Use the on-screen camera buttons (or number keys 1–5) to change camera views.
+- Add your own text in the start menu.
+- Best WPM, settings and progress are saved in the current browser using local storage.
+
+## Runtime notes
+
+- The game uses Three.js r128, loaded from cdnjs with jsDelivr as a fallback.
+- The loader now times out a stalled CDN request and tries the fallback instead of waiting indefinitely.
+- WebGL is required. If the browser cannot create a WebGL context, the game displays an explanatory error panel.
+- This is a client-only game; no server, database or API keys are required.
+
+## Project files
 
 ```text
 TyperRacer/
+├── index.html
 ├── README.md
 └── docs/
     ├── GAME_DESIGN.md
     └── TECHNICAL_DOCUMENTATION.md
 ```
 
-The application entry point, assets, dependencies and build scripts will be added after the original source is supplied and reviewed.
+## Licensing
 
-## Running the game
-
-There is no runnable entry point in this initial documentation commit yet. Once the game source is added, the run instructions will be updated to match its actual architecture (for example, a standalone HTML file or a framework-based project).
-
-## Development roadmap
-
-1. Import and verify the existing game source.
-2. Preserve and test the typing engine.
-3. Add a performant 3D third-person scene.
-4. Add car, track, kerbs, barriers and trackside environment.
-5. Add HUD and camera polish.
-6. Profile performance on integrated graphics and typical laptops.
-7. Document controls, scoring formulas and deployment steps.
-
-## Contributing
-
-Keep changes focused and test typing behavior after any gameplay or rendering change. Avoid introducing large assets or expensive real-time effects without measuring their performance.
-
-## License
-
-No license has been selected yet. Until one is added, the repository's contents are not automatically granted an open-source license.
+No license has been selected yet. Until a license is added, the repository contents are not automatically granted an open-source license.
